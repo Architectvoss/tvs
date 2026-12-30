@@ -95,6 +95,7 @@ h3.sec { font: 700 20px/1.2 var(--display); margin: 40px 0 6px; }
 .group h4 { font: 600 12px/1 var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; }
 .row { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); gap: 12px; padding: 11px 0; border-top: 1px solid var(--line); font-size: 15px; }
 .group .row:last-child { border-bottom: 1px solid var(--line); }
+.row.full { grid-template-columns: minmax(0, 1fr); }
 .row .k { color: var(--muted); }
 .terms { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-top: 12px; }
 .terms p { margin: 0 0 8px; }
@@ -231,7 +232,7 @@ function renderTv(tv) {
     nodes.push(h("h3", { "class": "sec", text: "Specifications" }));
     tv.specs.forEach(function (g) {
       nodes.push(h("div", { "class": "group" }, [h("h4", { text: g[0] })].concat(g[1].map(function (r) {
-        return h("div", { "class": "row" }, [h("span", { "class": "k", text: r[0] }), h("span", { text: r[1] })]);
+        return r[0] ? h("div", { "class": "row" }, [h("span", { "class": "k", text: r[0] }), h("span", { text: r[1] })]) : h("div", { "class": "row full" }, [h("span", { text: r[1] })]);
       }))));
     });
   }
