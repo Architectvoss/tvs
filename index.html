@@ -85,6 +85,7 @@ h1 { font: 700 clamp(28px, 7vw, 40px)/1.1 var(--display); margin: 0; letter-spac
 .tv .price { font: 700 clamp(32px, 8vw, 44px)/1 var(--display); margin: 18px 0 4px; font-variant-numeric: tabular-nums; }
 .where { color: var(--muted); margin: 0; font-size: 15px; }
 .btn { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 0 20px; border-radius: 10px; background: var(--wa); color: var(--wa-ink); font: 700 17px var(--body); text-decoration: none; }
+.btn.share { background: var(--surface); color: var(--fg); border: 1px solid var(--line); margin-top: 12px; min-height: 48px; font-size: 16px; font-weight: 600; width: 100%; cursor: pointer; }
 .btn svg { width: 22px; height: 22px; flex: none; }
 .cta { margin: 20px 0 0; }
 .number { color: var(--muted); font-size: 14px; margin: 10px 0 0; text-align: center; }
@@ -143,6 +144,13 @@ function money(n) { return "GH\u20B5" + Number(n).toLocaleString("en-GH"); }
 function waLink(tv) {
   var msg = "Hello, I saw your " + tv.name + (tv.model ? " (" + tv.model + ")" : "") + " for " + money(tv.price) + ". Is it still available?";
   return "https://wa.me/" + SELLER.whatsapp + "?text=" + encodeURIComponent(msg);
+}
+
+function shareTv(tv) {
+  var url = location.href.split("#")[0] + "#" + tv.id;
+  var text = tv.name + " for " + money(tv.price) + " in Lapaz, Accra. Have a look:";
+  if (navigator.share) { navigator.share({ title: tv.name, text: text, url: url }).catch(function () {}); }
+  else { window.open("https://wa.me/?text=" + encodeURIComponent(text + " " + url), "_blank", "noopener"); }
 }
 function find(id) { for (var i = 0; i < TVS.length; i++) if (TVS[i].id === id) return TVS[i]; return null; }
 
@@ -215,6 +223,9 @@ function renderTv(tv) {
     nodes.push(h("p", { "class": "cta" }, [h("a", { "class": "btn", href: waLink(tv), target: "_blank", rel: "noopener", html: WA_ICON + " Message on WhatsApp" })]));
     nodes.push(h("p", { "class": "number", html: "WhatsApp or call: <b></b>" }));
     nodes[nodes.length - 1].querySelector("b").textContent = SELLER.display;
+    var sb = h("button", { "class": "btn share", type: "button", text: "Share this TV with a friend" });
+    sb.addEventListener("click", function () { shareTv(tv); });
+    nodes.push(sb);
   }
   if (tv.specs && tv.specs.length) {
     nodes.push(h("h3", { "class": "sec", text: "Specifications" }));
